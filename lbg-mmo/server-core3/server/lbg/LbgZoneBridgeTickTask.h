@@ -5,6 +5,7 @@
 
 #include "engine/engine.h"
 #include "server/lbg/LbgZoneBridge.h"
+#include "server/lbg/LbgZoneBridgeInject.h"
 #include "server/lbg/LbgZoneBridgeJsonExport.h"
 #include "server/zone/Zone.h"
 #include "server/zone/ZoneServer.h"
@@ -39,6 +40,8 @@ public:
         if (bridge != nullptr) {
             lbg::zonebridge::publishZoneBridgeJson(bridge->collectReadOnlyDelta());
         }
+
+        lbg::zonebridge::pollPendingInjectMoves();
 
         schedule(interval_ms_);
     }

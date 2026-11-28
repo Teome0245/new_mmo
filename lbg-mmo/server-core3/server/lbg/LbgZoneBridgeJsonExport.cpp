@@ -17,12 +17,24 @@ namespace {
 std::string jsonEscape(const std::string& raw) {
     std::string out;
     out.reserve(raw.size() + 8);
-    for (char c : raw) {
+    for (unsigned char c : raw) {
         if (c == '"' || c == '\\') {
             out.push_back('\\');
-            out.push_back(c);
-        } else if (static_cast<unsigned char>(c) >= 0x20) {
-            out.push_back(c);
+            out.push_back(static_cast<char>(c));
+        } else if (c >= 0x20 && c < 0x7F) {
+            // ASCII imprimable uniquement — les noms NPC binaires cassaient le JSON UTF-8.
+            out.push_back(static_cast<char>(c));
+        } else if (c < 0x20) {
+            continue;
+        } else {
+            // Non-ASCII → \u00XX (JSON valide)
+            static const char* hex = "0123456789abcdef";
+            out.push_back('\\');
+            out.push_back('u');
+            out.push_back('0');
+            out.push_back('0');
+            out.push_back(hex[(c >> 4) & 0xF]);
+            out.push_back(hex[c & 0xF]);
         }
     }
     return out;
